@@ -1,0 +1,10 @@
+# El PFO 3 usa solamente la librería estándar de Python
+# (socket, threading, queue, json, sqlite3), así que no hace falta
+# instalar nada para correr el prototipo.
+#
+# Si se quisiera llevar a la arquitectura "de producción" del diagrama,
+# estas serían las dependencias:
+#
+# pika          # cliente de RabbitMQ (cola de mensajes real)
+# psycopg2-binary  # driver de PostgreSQL
+# boto3         # cliente de AWS S3

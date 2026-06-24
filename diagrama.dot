@@ -1,0 +1,66 @@
+// PFO 3 - Arquitectura distribuida (cliente-servidor)
+// Iván Luis Leiva - IFTS N°29
+// Render: dot -Tpng diagrama.dot -o diagrama.png
+
+digraph PFO3 {
+    rankdir=TB;
+    bgcolor="white";
+    node [fontname="Helvetica", fontsize=11, style="filled", color="#34495e", fontcolor="#2c3e50"];
+    edge [fontname="Helvetica", fontsize=9, color="#7f8c8d"];
+
+    // --- Clientes ---
+    subgraph cluster_clientes {
+        label="Clientes";
+        style="rounded,dashed";
+        color="#95a5a6";
+        fontname="Helvetica";
+        movil  [label="App móvil",  shape=box, fillcolor="#d6eaf8"];
+        web    [label="Cliente web", shape=box, fillcolor="#d6eaf8"];
+        consola[label="Cliente de consola\n(cliente_distribuido.py)", shape=box, fillcolor="#d6eaf8"];
+    }
+
+    // --- Balanceador ---
+    lb [label="Balanceador de carga\n(Nginx / HAProxy)", shape=hexagon, fillcolor="#fdebd0"];
+
+    // --- Workers ---
+    subgraph cluster_workers {
+        label="Servidores worker (servidor_distribuido.py)";
+        style="rounded";
+        color="#27ae60";
+        fontname="Helvetica";
+        w1 [label="Worker 1\npool de hilos", shape=box3d, fillcolor="#d5f5e3"];
+        w2 [label="Worker 2\npool de hilos", shape=box3d, fillcolor="#d5f5e3"];
+        w3 [label="Worker N\npool de hilos", shape=box3d, fillcolor="#d5f5e3"];
+    }
+
+    // --- Cola de mensajes ---
+    cola [label="Cola de mensajes\n(RabbitMQ)", shape=cylinder, fillcolor="#fcf3cf"];
+
+    // --- Almacenamiento ---
+    subgraph cluster_storage {
+        label="Almacenamiento distribuido";
+        style="rounded,dashed";
+        color="#95a5a6";
+        fontname="Helvetica";
+        pg [label="PostgreSQL\n(tareas, usuarios)", shape=cylinder, fillcolor="#f5b7b1"];
+        s3 [label="S3\n(archivos / adjuntos)", shape=cylinder, fillcolor="#f5b7b1"];
+    }
+
+    // --- Conexiones ---
+    movil   -> lb [label="socket TCP"];
+    web     -> lb;
+    consola -> lb;
+
+    lb -> w1;
+    lb -> w2;
+    lb -> w3 [label="reparte tareas"];
+
+    w1 -> cola [dir=both];
+    w2 -> cola [dir=both];
+    w3 -> cola [dir=both, label="publican / consumen"];
+
+    w1 -> pg;
+    w2 -> pg;
+    w3 -> pg [label="leen / escriben"];
+    w3 -> s3;
+}
