@@ -29,7 +29,6 @@ explico cómo mapea una cosa con la otra.
 
 ![Diagrama de la arquitectura](diagrama.png)
 
-Por si la imagen no carga, la misma idea en Mermaid:
 
 ```mermaid
 flowchart TB
